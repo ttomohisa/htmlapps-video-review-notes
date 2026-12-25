@@ -7,11 +7,14 @@ const css = source.match(/<style>([\s\S]*?)<\/style>/)[1];
 test('only an open native modal locks both page scroll roots', () => {
   assert.match(css, /html:has\(dialog:modal\)\s*,\s*body:has\(dialog:modal\)\s*\{\s*overflow:\s*hidden\s*;?\s*\}/);
 });
-test('narrow title and version wrap while header actions keep their width', () => {
+test('narrow title wraps while header actions keep their width', () => {
   const narrow = css.split('@media (max-width: 420px)')[1]?.split('@media')[0];
   assert.ok(narrow, 'dedicated narrow header rule');
   assert.match(narrow, /\.brand-name\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*white-space:\s*normal;[^}]*overflow:\s*visible/);
-  assert.match(narrow, /\.version-badge\s*\{[^}]*flex:\s*0 0 auto;[^}]*margin-left:\s*0;[^}]*white-space:\s*nowrap/);
+  const header = source.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+  assert.ok(header, 'application header');
+  assert.doesNotMatch(header, /version-badge|versionBadge|BK:VERSION|v\d+\.\d+\.\d+/);
+  assert.match(source, /<footer data-bk-footer>[\s\S]*?class="footer-meta"><span>v(?:<!--BK:VERSION-->|\d+\.\d+\.\d+)<\/span>/);
   assert.match(narrow, /\.header-actions\s*\{[^}]*flex-shrink:\s*0/);
 });
 test('existing Help keeps its fixed header and inner scrolling allocation', () => {
