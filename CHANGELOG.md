@@ -17,6 +17,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 - Hide the phone informational footer and place existing build details at the end of Help, preserving keyboard access and functional controls.
 
 ## 1.0.3 - 2026-10-10

@@ -12,7 +12,13 @@ const match = loader.match(/<script id="self-extract-payload" type="application\
 assert.ok(match, 'self-extract payload exists');
 const restored = gunzipSync(Buffer.from(match[1].trim(), 'base64'));
 assert.deepEqual(restored, readable, 'self-extract restores exact readable bytes');
-const normalizeBuildTime = html => html.replace(/("generatedAtUtc"\s*:\s*")[^"]*(")/g, '$1BUILD_TIME$2');
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-video-review-notes)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd(?: id="builtAt")?>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
+const normalizeBuildTime = html => normalizeAboutBuild(html).replace(/("generatedAtUtc"\s*:\s*")[^"]*(")/g, '$1BUILD_TIME$2');
 assert.equal(normalizeBuildTime(fs.readFileSync('video-review-notes.html','utf8')), normalizeBuildTime(readable.toString('utf8')), 'tracked download matches current generated build except build time');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'video-review-artifacts-'));
 try {

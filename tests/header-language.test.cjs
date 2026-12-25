@@ -64,8 +64,6 @@ function fixture(language = 'ja') {
   vm.runInContext(functions.map(fn).join('\n'), c);
   const eventStart = source.indexOf("      $('#languageButton').addEventListener('click'");
   vm.runInContext(source.slice(eventStart, source.indexOf("      window.addEventListener('pagehide'", eventStart)), c);
-  const versionStart = source.indexOf("      $('#versionBadge').textContent =");
-  vm.runInContext(source.slice(versionStart, source.indexOf("      $('#builtAt')", versionStart)), c);
   return { c, $, nodes, document, writes };
 }
 for (const language of ['ja', 'en']) {
@@ -85,7 +83,14 @@ for (const language of ['ja', 'en']) {
     assert.equal(document.documentElement.lang, language);
     assert.equal(nodes.find(node => node.dataset.i18n === 'localBadge').textContent, language === 'ja' ? '完全ローカル処理' : 'Fully local processing');
     assert.equal($('#helpButton').title, help); assert.equal($('#helpButton').attrs['aria-label'], help);
-    assert.equal($('#versionBadge').textContent, `v${config.version}`); assert.equal($('#buildVersion').textContent, config.version);
+    {
+    const expected = source.includes('<!--BK:VERSION-->') ? '<!--BK:VERSION-->' : config.version;
+    assert.doesNotMatch(source, /<[^>]*\b(?:class="version(?:-badge)?"|id="versionBadge")/);
+    const footer = source.match(/<footer\b[^>]*data-bk-footer[\s\S]*?<\/footer>/)[0];
+    const about = source.match(/<details [^>]*data-bk-about[^>]*>[\s\S]*?<dd[^>]*>([^<]*(?:<!--BK:VERSION-->)?[^<]*)<\/dd>/);
+    assert.ok(footer.includes('v' + expected));
+    assert.equal(about[1].replace(/^v/, ''), expected);
+  }
     $('#helpButton').click(); assert.equal($('#helpDialog').open, true);
     $('#helpDialog').click({ clientX: 20, clientY: 20 }); assert.equal($('#helpDialog').open, true);
     $('#helpDialog').click({ target: $('#buildSummary'), clientX: 0, clientY: 0 }); assert.equal($('#helpDialog').open, true, 'keyboard activation within Help is not a backdrop click');
@@ -115,5 +120,12 @@ for (const validRange of [false, true]) test(`JA → EN → JA preserves reviews
 test('Japanese initial markup exposes the same language target and canonical version', () => {
   const button = source.match(/<button\b[^>]*id="languageButton"[^>]*>EN<\/button>/)?.[0]; assert.ok(button);
   assert.match(button, /aria-label="英語に切り替え"/); assert.match(button, /title="英語に切り替え"/);
-  assert.equal(source.match(/id="versionBadge">([^<]+)</)?.[1], `v${config.version}`);
+  {
+    const expected = source.includes('<!--BK:VERSION-->') ? '<!--BK:VERSION-->' : config.version;
+    assert.doesNotMatch(source, /<[^>]*\b(?:class="version(?:-badge)?"|id="versionBadge")/);
+    const footer = source.match(/<footer\b[^>]*data-bk-footer[\s\S]*?<\/footer>/)[0];
+    const about = source.match(/<details [^>]*data-bk-about[^>]*>[\s\S]*?<dd[^>]*>([^<]*(?:<!--BK:VERSION-->)?[^<]*)<\/dd>/);
+    assert.ok(footer.includes('v' + expected));
+    assert.equal(about[1].replace(/^v/, ''), expected);
+  }
 });
