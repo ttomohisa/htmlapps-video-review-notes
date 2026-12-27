@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 - 2026-12-27
+
+- The review list now has a name for assistive technology.
+
 ## 1.0.5 - 2026-11-13
 
 - Add file selection for loading, changing, and resuming videos.
